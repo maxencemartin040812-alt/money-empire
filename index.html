@@ -1,619 +1,342 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Money Empire 7.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>Money Empire 8.2 — Ultimate Empire</title>
 <style>
 :root{
- --bg:#07120d;--panel:#112219;--panel2:#192d21;
- --green:#19dc91;--gold:#f2c65c;--muted:#9bb2a3;
- --white:#effff5;
+ --bg:#07130f;--panel:#10231a;--panel2:#173326;--line:#ffffff18;
+ --green:#21df96;--gold:#f3c96b;--blue:#73c9ff;--muted:#9bb6a7;
+ --white:#effff6;--red:#ff7777;--shadow:0 14px 36px #0005;
 }
 *{box-sizing:border-box}
-body{
- margin:0;color:var(--white);font-family:Arial,sans-serif;
- background:radial-gradient(ellipse at top,#17442e,#07120d 65%);
- min-height:100vh;
-}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1c5439 0,#0a1c13 45%,#050d09 100%);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif;overflow-x:hidden}
 button{font:inherit;cursor:pointer}
-header{
- position:sticky;top:0;z-index:10;
- display:flex;justify-content:space-between;align-items:center;
- padding:17px 5%;background:#08150feF;
- border-bottom:1px solid #ffffff18;backdrop-filter:blur(15px);
+button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(4%,calc((100% - 1300px)/2));background:#07130fee;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.logo{font-size:clamp(17px,2.4vw,24px);font-weight:950;letter-spacing:1px}.logo span{color:var(--green)}
+.balance{text-align:right;white-space:nowrap}.balance strong{display:block;color:var(--green);font-size:clamp(17px,2.5vw,23px)}.balance small{color:var(--muted)}
+nav{position:sticky;top:65px;z-index:15;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px;background:#08170fe8;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.navbtn,.btn{border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:#14291e;color:#cce2d4;font-weight:750;transition:.18s}
+.navbtn:hover,.btn:hover{border-color:var(--green);transform:translateY(-1px)}
+.navbtn.active{background:linear-gradient(135deg,#087a50,#125d3e);color:white;border-color:#37e8a4;box-shadow:0 0 20px #19dc9130}
+main{width:min(1260px,94%);margin:0 auto;padding:16px 0 45px}
+.view{display:none;animation:fade .25s ease}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(25px,4vw,34px);margin:10px 0 5px}h2{font-size:20px;margin:0}
+.subtitle{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:17px 0}
+.card{min-width:0;background:linear-gradient(145deg,#193728,#102219);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:var(--shadow)}
+.stat-label{font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:8px}.stat-value{font-size:clamp(17px,2.5vw,23px);font-weight:900;color:var(--green);overflow-wrap:anywhere}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:27px 0 13px}.pill{font-size:11px;color:var(--gold);border:1px solid #f3c96b55;padding:5px 9px;border-radius:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{display:flex;align-items:center;gap:12px;min-width:0;background:#14291e;border:1px solid var(--line);border-radius:15px;padding:13px}
+.item-icon{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;background:#234431;border-radius:13px;font-size:29px}
+.item-info{flex:1;min-width:0}.item-info strong{display:block;margin-bottom:5px;overflow-wrap:anywhere}.item-info small{display:block;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.buy{flex:0 0 auto;max-width:145px;border:0;border-radius:10px;padding:10px 12px;background:linear-gradient(135deg,#0b9863,#08764d);color:white;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+.buy:disabled{opacity:.38;cursor:not-allowed}.buy:hover:not(:disabled){filter:brightness(1.15)}
+.btn.gold{border-color:#f3c96b66;color:#ffe4a0}.btn.danger{border-color:#ff777755;color:#ffaaaa}
+.clickbox{min-height:245px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px;border:1px solid #258c5d;border-radius:22px;background:radial-gradient(circle,#1c5738,#11251a 70%);box-shadow:inset 0 0 40px #19dc9110}
+.coin{width:125px;height:125px;border-radius:50%;border:5px solid #ffe39a;color:#fff4c9;font-size:58px;font-weight:950;background:radial-gradient(circle at 35% 30%,#fff0a8,#d59a28 65%,#80500c);box-shadow:0 0 35px #e6b83b55,inset 0 0 15px #fff8;transition:.1s}
+.coin:active{transform:scale(.92)}.clickbox p{margin:0;color:#c5ddce}
+.progress{height:7px;background:#293f32;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#14a96d,#55ffc0);border-radius:20px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.mission{display:flex;align-items:center;justify-content:space-between;gap:12px}.mission p{color:var(--muted);font-size:13px;line-height:1.45}
+.hero{position:relative;overflow:hidden;border:1px solid #39c98a55;border-radius:22px;padding:22px;background:radial-gradient(circle at 80% 10%,#24764b88,transparent 35%),linear-gradient(130deg,#163d2a,#0d1d15);box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:220px;height:220px;right:-60px;top:-95px;border-radius:50%;border:1px solid #a1ffce22;box-shadow:0 0 0 25px #a1ffce08,0 0 0 55px #a1ffce05;pointer-events:none}
+.hero h2{font-size:24px;margin-bottom:7px}.hero p{color:#c1d9ca;max-width:720px;line-height:1.5;margin:0}
+.city-wrap{position:relative;overflow:hidden;isolation:isolate;min-height:420px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(#1b4c42,#0b2119 68%);box-shadow:var(--shadow)}
+.city-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#5ed2a033,transparent 55%);pointer-events:none}
+.city-ground{position:absolute;width:min(760px,88vw);height:430px;left:50%;top:52%;transform:translate(-50%,-50%) rotateX(56deg) rotateZ(45deg) scale(var(--zoom,1));transform-origin:center;transform-style:preserve-3d;background-color:#28513b;background-image:linear-gradient(#ffffff16 2px,transparent 2px),linear-gradient(90deg,#ffffff16 2px,transparent 2px);background-size:62px 62px;border:3px solid #47775b;box-shadow:0 30px 60px #0008;transition:transform .3s;will-change:transform}
+.road{position:absolute;background:#34443e;border:2px solid #52675b}.road.h{height:43px;width:100%;top:47%}.road.v{width:43px;height:100%;left:47%}
+.road.h:after,.road.v:after{content:"";position:absolute;border-color:#d6ca82;border-style:dashed}.road.h:after{left:0;right:0;top:50%;border-width:2px 0 0}.road.v:after{top:0;bottom:0;left:50%;border-width:0 0 0 2px}
+.building{position:absolute;width:55px;height:55px;transform-style:preserve-3d;--height:55px;--roof:#19a76b;--side:#12613e;--front:#0b4b32}
+.building .roof{position:absolute;inset:0;background:var(--roof);transform:translateZ(var(--height));border:2px solid #ffffff40;box-shadow:inset 0 0 12px #ffffff25}
+.building .side{position:absolute;left:0;top:55px;width:55px;height:var(--height);transform-origin:top;transform:rotateX(-90deg);background:var(--side);border:1px solid #ffffff25}
+.building .front{position:absolute;left:55px;top:0;width:var(--height);height:55px;transform-origin:left;transform:rotateY(90deg);background:var(--front);border:1px solid #ffffff25}
+.building .windows{position:absolute;inset:7px;z-index:2;background:repeating-linear-gradient(90deg,transparent 0 11px,#b8f5d477 12px 16px),repeating-linear-gradient(0deg,transparent 0 13px,#b8f5d455 14px 18px);transform:translateZ(calc(var(--height) + 1px))}
+.building .label{position:absolute;top:-27px;left:50%;transform:translateX(-50%) rotateZ(-45deg) rotateX(-56deg);color:white;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:0 2px 4px #000}
+.tree{position:absolute;font-size:24px;transform:translateZ(3px) rotateZ(-45deg) rotateX(-56deg)}
+.city-caption{position:absolute;left:14px;bottom:13px;background:#07110edb;padding:9px 12px;border-radius:10px;color:#c6e7d2;font-size:12px;max-width:calc(100% - 28px)}
+.city-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.avatar-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+.avatar-stage{min-height:370px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#2b8156,#10261b 65%);border:1px solid #ffffff20;border-radius:20px}
+.avatar-stage:before{content:"";position:absolute;width:240px;height:70px;bottom:27px;background:#0005;border-radius:50%;filter:blur(13px)}
+.avatar{position:relative;width:150px;height:285px;transform-style:preserve-3d;animation:float 3s ease-in-out infinite;z-index:1}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-7deg)}50%{transform:translateY(-7px) rotateY(7deg)}}
+.avatar .head{position:absolute;width:70px;height:78px;left:40px;top:8px;border-radius:44% 44% 42% 42%;background:linear-gradient(110deg,#f3c7a2,#c98c68);box-shadow:inset -9px -5px 0 #8e5e4d44}
+.avatar .hair{position:absolute;z-index:2;left:37px;top:0;width:76px;height:34px;border-radius:50% 50% 25% 25%;background:var(--hair,#30251e);box-shadow:inset 0 -7px #0003}
+.avatar .eye{position:absolute;top:43px;left:57px;width:6px;height:5px;border-radius:50%;background:#30251e;z-index:3;box-shadow:28px 0 #30251e}
+.avatar .body{position:absolute;top:87px;left:27px;width:96px;height:105px;border-radius:24px 24px 13px 13px;background:var(--shirt,#188c5d);box-shadow:inset -12px 0 #0002,inset 0 8px #ffffff20}
+.avatar .arm{position:absolute;top:99px;width:25px;height:94px;border-radius:14px;background:var(--shirt,#188c5d);z-index:-1}
+.avatar .arm.left{left:10px;transform:rotate(8deg)}.avatar .arm.right{right:10px;transform:rotate(-8deg)}
+.avatar .pants{position:absolute;top:184px;left:33px;width:84px;height:75px;background:var(--pants,#24384e);clip-path:polygon(0 0,100% 0,91% 100%,56% 100%,49% 35%,42% 100%,8% 100%)}
+.avatar .shoes{
+ position:absolute;
+ top:251px;
+ left:30px;
+ width:42px;
+ height:17px;
+ background:var(--shoes,#e8e8df);
+ border-radius:7px 3px 4px 4px;
+ box-shadow:48px 0 var(--shoes,#e8e8df);
 }
-.logo{font-size:23px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--green)}
-.balance{text-align:right}
-.balance strong{display:block;color:var(--green);font-size:21px}
-.balance small{color:var(--muted)}
-nav{display:flex;justify-content:center;gap:10px;padding:20px;flex-wrap:wrap}
-.navbtn{
- background:#14271c;color:#b9cbbf;border:1px solid #ffffff18;
- border-radius:12px;padding:13px 22px;font-weight:bold;
-}
-.navbtn.active,.navbtn:hover{
- background:#11613e;color:white;border-color:var(--green);
- box-shadow:0 0 20px #19dc9130;
-}
-main{width:min(1200px,94%);margin:auto;padding:5px 0 45px}
-.view{display:none;animation:fade .3s ease}
-.view.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:29px;margin:12px 0 5px}
-h2{font-size:20px}
-.subtitle{color:var(--muted);margin:0 0 22px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
-.card{
- background:linear-gradient(145deg,#192e22,#101d16);
- border:1px solid #ffffff14;border-radius:16px;padding:17px;
- box-shadow:0 8px 24px #0003;
-}
-.stat-label{font-size:11px;color:var(--muted);margin-bottom:8px}
-.stat-value{font-size:22px;font-weight:bold;color:var(--green)}
-.click-area{
- min-height:260px;display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:13px;text-align:center;padding:25px;
- border:1px solid #258c5d;border-radius:22px;
- background:radial-gradient(circle,#1c5738,#11251a 70%);
-}
-.coin{
- width:135px;height:135px;border-radius:50%;
- border:5px solid #ffe39a;color:#fff4c9;font-size:65px;font-weight:900;
- background:radial-gradient(circle at 35% 30%,#fff0a8,#d59a28 65%,#80500c);
- box-shadow:0 0 35px #e6b83b55,inset 0 0 15px #fff8;
- transition:.1s;
-}
-.coin:active{transform:scale(.91)}
-.click-area p{margin:0;color:#c5ddce}
-.progress{height:7px;background:#283c30;border-radius:20px;overflow:hidden;margin-top:8px}
-.progress span{display:block;height:100%;background:var(--green)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.secondary{
- padding:11px 15px;border-radius:10px;border:1px solid #ffffff20;
- background:#1b3023;color:white;
-}
-.secondary:hover{border-color:var(--green)}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:27px 0 13px}
-.section-title h2{margin:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.item{
- display:flex;align-items:center;gap:12px;
- background:#14271c;border:1px solid #ffffff15;
- border-radius:15px;padding:14px;
-}
-.item-icon{font-size:34px;background:#203c2a;padding:10px;border-radius:12px}
-.item-info{flex:1;min-width:0}
-.item-info strong{display:block;margin-bottom:5px}
-.item-info small{color:var(--muted);line-height:1.5;display:block}
-.buy{
- border:0;background:#087d51;color:white;padding:11px 13px;
- border-radius:10px;font-weight:bold;white-space:nowrap;
-}
-.buy:disabled{opacity:.4;cursor:not-allowed}
-.buy:hover:not(:disabled){background:#12a66d}
-.mission{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.mission p{color:var(--muted);font-size:13px}
-.city-world{
- position:relative;overflow:hidden;height:600px;border-radius:22px;
- background:linear-gradient(#173c35,#0b211a);
- border:1px solid #ffffff20;margin-top:18px;
- perspective:1000px;
-}
-.city-world:before{
- content:"";position:absolute;inset:0;
- background:radial-gradient(ellipse at 50% 20%,#2b765344,transparent 65%);
-}
-.city-ground{
- position:absolute;width:720px;height:520px;left:50%;top:50%;
- transform:translate(-50%,-50%) rotateX(58deg) rotateZ(45deg) scale(var(--zoom,1));
- transform-origin:center;transform-style:preserve-3d;
- background-color:#244b39;
- background-image:linear-gradient(#ffffff16 2px,transparent 2px),
- linear-gradient(90deg,#ffffff16 2px,transparent 2px);
- background-size:72px 72px;border:3px solid #47775b;
- box-shadow:0 30px 60px #0008;
- transition:transform .35s;
-}
-.road{position:absolute;background:#34443e;border:2px solid #52675b}
-.road.h{height:45px;width:100%;top:47%}
-.road.v{width:45px;height:100%;left:47%}
-.road.h:after,.road.v:after{
- content:"";position:absolute;border-color:#d6ca82;border-style:dashed;
-}
-.road.h:after{left:0;right:0;top:50%;border-width:2px 0 0}
-.road.v:after{top:0;bottom:0;left:50%;border-width:0 0 0 2px}
-.building{
- position:absolute;width:62px;height:62px;transform-style:preserve-3d;
- --height:55px;--roof:#19a76b;--side:#12613e;--front:#0b4b32;
-}
-.building .roof{
- position:absolute;inset:0;background:var(--roof);
- transform:translateZ(var(--height));border:2px solid #ffffff40;
- box-shadow:inset 0 0 12px #ffffff25;
-}
-.building .side{
- position:absolute;left:0;top:62px;width:62px;height:var(--height);
- transform-origin:top;transform:rotateX(-90deg);
- background:var(--side);border:1px solid #ffffff25;
-}
-.building .front{
- position:absolute;left:62px;top:0;width:var(--height);height:62px;
- transform-origin:left;transform:rotateY(90deg);
- background:var(--front);border:1px solid #ffffff25;
-}
-.building .windows{
- position:absolute;inset:8px;z-index:2;
- background:repeating-linear-gradient(90deg,transparent 0 12px,#b8f5d477 13px 17px),
- repeating-linear-gradient(0deg,transparent 0 14px,#b8f5d455 15px 19px);
- transform:translateZ(calc(var(--height) + 1px));
-}
-.building .label{
- position:absolute;top:-30px;left:50%;
- transform:translateX(-50%) rotateZ(-45deg) rotateX(-58deg);
- color:white;font-size:11px;font-weight:bold;
- white-space:nowrap;text-shadow:0 2px 4px #000;
-}
-.tree{
- position:absolute;font-size:26px;
- transform:translateZ(3px) rotateZ(-45deg) rotateX(-58deg);
-}
-.city-caption{
- position:absolute;left:15px;bottom:15px;
- background:#07110edb;padding:10px 13px;border-radius:10px;
- color:#c6e7d2;font-size:12px;
-}
-.city-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.city-controls button{min-width:44px}
-.garage-car{
- display:flex;justify-content:space-between;align-items:center;gap:10px;
- background:#14271c;border:1px solid #ffffff15;padding:14px;border-radius:14px;
-}
-.garage-car small{color:var(--muted);display:block;margin-top:5px}
-#toast{
- position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
- background:#143b29;border:1px solid var(--green);padding:13px 20px;
- border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:30;
-}
+.avatar-name{position:absolute;top:15px;left:15px;color:#c5e8d2;font-weight:800;font-size:12px}
+.avatar-options{display:grid;grid-template-columns:1fr;gap:10px}
+.option-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:#14291e;border:1px solid var(--line);border-radius:12px}
+.option-row small{display:block;color:var(--muted);margin-top:4px}
+.trade-chart{height:100px;display:flex;align-items:end;gap:5px;padding:10px 0}.trade-chart span{flex:1;min-width:3px;background:linear-gradient(#43e6a3,#126844);border-radius:5px 5px 0 0}
+.notice{color:var(--muted);font-size:12px;line-height:1.5}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 28px);background:#143b29;border:1px solid var(--green);padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:var(--shadow);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#71887b;font-size:12px;padding:20px}
-@media(max-width:700px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .grid{grid-template-columns:1fr}
- header{padding:14px 4%}
- .city-world{height:490px}
- .city-ground{transform:translate(-50%,-50%) rotateX(58deg) rotateZ(45deg) scale(calc(var(--zoom,1)*.72))}
- h1{font-size:25px}
-}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.avatar-layout{grid-template-columns:1fr}.avatar-stage{min-height:330px}nav{top:59px}.navbtn{padding:9px 11px;font-size:12px}.city-wrap{min-height:360px}.city-ground{width:600px;height:380px;transform:translate(-50%,-50%) rotateX(56deg) rotateZ(45deg) scale(calc(var(--zoom,1)*.7))}}
+@media(max-width:420px){header{padding:11px 3%}.logo{font-size:15px}.balance strong{font-size:16px}.navbtn{padding:8px 9px}.item{gap:8px;padding:10px}.item-icon{flex-basis:43px;width:43px;height:43px;font-size:24px}.buy{max-width:112px;padding:9px;font-size:12px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">💎 MONEY <span>EMPIRE 7.0</span></div>
- <div class="balance"><strong id="headerMoney">0 €</strong><small>Trésorerie</small></div>
+ <div class="logo">💎 MONEY <span>EMPIRE 8.0</span></div>
+ <div class="balance"><strong id="headerMoney">0 €</strong><small>Trésorerie virtuelle</small></div>
 </header>
-
-<nav>
+<nav id="navigation">
  <button class="navbtn active" data-view="business">💼 BUSINESS</button>
- <button class="navbtn" data-view="city">🏙️ MA VILLE</button>
- <button class="navbtn" data-view="garage">🚗 GARAGE</button>
+ <button class="navbtn" data-view="city">🏙️ VILLE</button>
+ <button class="navbtn" data-view="garage">🚘 GARAGE</button>
+ <button class="navbtn" data-view="marine">🛥️ MARINA</button>
  <button class="navbtn" data-view="properties">🏡 IMMOBILIER</button>
+ <button class="navbtn" data-view="character">🧍 PERSONNAGE</button>
+ <button class="navbtn" data-view="trading">📈 TRADING</button>
 </nav>
-
 <main>
 <section id="business" class="view active">
- <h1>Centre de gestion</h1>
- <p class="subtitle">Construis ton empire et deviens le plus grand entrepreneur.</p>
-
+ <div class="hero"><h2>Construis ton empire.</h2><p>Investis, développe tes activités, signe des contrats et bâtis une fortune virtuelle. La progression est volontairement exigeante : chaque achat compte.</p></div>
  <div class="stats">
-  <div class="card"><div class="stat-label">ARGENT</div><div class="stat-value" id="money">0 €</div></div>
-  <div class="card"><div class="stat-label">REVENU / SECONDE</div><div class="stat-value" id="income">0 €</div></div>
+  <div class="card"><div class="stat-label">TRÉSORERIE</div><div class="stat-value" id="money">0 €</div></div>
+  <div class="card"><div class="stat-label">REVENU NET / SEC</div><div class="stat-value" id="income">0 €</div></div>
   <div class="card"><div class="stat-label">ENTREPRISES</div><div class="stat-value" id="owned">0</div></div>
   <div class="card"><div class="stat-label">NIVEAU</div><div class="stat-value" id="level">1</div></div>
  </div>
-
- <div class="click-area">
-  <button class="coin" id="clickButton">€</button>
-  <strong>CLIQUE POUR GAGNER</strong>
-  <p>Chaque clic rapporte <b id="clickValue">1 €</b></p>
-  <p id="xpText">XP : 0 / 100</p>
-  <div class="progress" style="width:min(300px,90%)"><span id="xpBar" style="width:0%"></span></div>
- </div>
-
+ <div class="clickbox"><button class="coin" id="clickButton">€</button><strong>TRAVAILLE POUR TON EMPIRE</strong><p>Chaque clic rapporte <b id="clickValue">1 €</b></p><p id="xpText">XP : 0 / 100</p><div class="progress" style="width:min(320px,90%)"><span id="xpBar" style="width:0%"></span></div></div>
  <div class="actions">
-  <button class="secondary" id="upgradeClick">⚡ Améliorer le clic</button>
-  <button class="secondary" id="daily">🎁 Bonus quotidien</button>
-  <button class="secondary" id="prestige">👑 Prestige</button>
+  <button class="btn" id="upgradeClick">⚡ Améliorer le clic</button>
+  <button class="btn" id="daily">🎁 Bonus quotidien</button>
+  <button class="btn gold" id="prestige">👑 Prestige</button>
+  <button class="btn" id="work">🧰 Mission express</button>
  </div>
-
- <div class="section-title"><h2>🏢 Entreprises</h2><span style="color:var(--gold)">14 activités</span></div>
+ <div class="panel-title"><h2>🏢 Entreprises & industries</h2><span class="pill">Coût ×1,5 par achat</span></div>
  <div class="grid" id="businessList"></div>
-
- <div class="section-title"><h2>👷 Gestion des employés</h2></div>
- <div class="card">
-  <strong>Recrutement automatique</strong>
-  <p style="color:var(--muted);line-height:1.5">Chaque entreprise peut recruter des employés. Ils augmentent les revenus, mais coûtent un salaire chaque seconde.</p>
-  <div class="actions">
-   <button class="buy" id="hire">Recruter un employé · 2 000 €</button>
-  </div>
-  <p>Employés : <b id="employees">0</b> · Salaires : <b id="wages">0 €</b>/s</p>
- </div>
-
- <div class="section-title"><h2>🎯 Missions</h2></div>
- <div class="card mission">
-  <div><strong id="missionTitle">Premier investissement</strong><p id="missionDesc">Achète ta première entreprise.</p></div>
-  <button class="buy" id="missionReward">+500 €</button>
- </div>
-
- <div class="section-title"><h2>🏆 Succès</h2></div>
- <div class="grid" id="achievements"></div>
-
- <div class="section-title"><h2>📊 Statistiques</h2></div>
- <div class="grid">
+ <div class="panel-title"><h2>📋 Contrats rémunérés</h2><span class="pill">Renouvellement régulier</span></div>
+ <div class="grid" id="contracts"></div>
+ <div class="panel-title"><h2>👷 Équipe</h2></div>
+ <div class="card"><strong>Recrutement de spécialistes</strong><p class="notice">Les employés augmentent légèrement les revenus, mais leurs salaires sont déduits automatiquement.</p><div class="actions"><button class="buy" id="hire">Recruter · 2 000 €</button></div><p>Employés : <b id="employees">0</b> · Salaires : <b id="wages">0 €</b>/s</p></div>
+ <div class="panel-title"><h2>🎯 Mission principale</h2></div>
+ <div class="card mission"><div><strong id="missionTitle">Premier investissement</strong><p id="missionDesc">Achète ta première entreprise.</p></div><button class="buy" id="missionReward">+500 €</button></div>
+ <div class="panel-title"><h2>🏆 Succès</h2></div><div class="grid" id="achievements"></div>
+ <div class="panel-title"><h2>📊 Statistiques</h2></div>
+ <div class="stats">
   <div class="card"><div class="stat-label">TOTAL GAGNÉ</div><div class="stat-value" id="totalEarned">0 €</div></div>
   <div class="card"><div class="stat-label">CLICS</div><div class="stat-value" id="totalClicks">0</div></div>
   <div class="card"><div class="stat-label">PRESTIGES</div><div class="stat-value" id="prestiges">0</div></div>
   <div class="card"><div class="stat-label">MULTIPLICATEUR</div><div class="stat-value" id="multiplier">x1</div></div>
  </div>
- <div class="actions">
-  <button class="secondary" id="saveButton">💾 Sauvegarder</button>
-  <button class="secondary" id="resetButton">🗑️ Réinitialiser</button>
- </div>
+ <div class="actions"><button class="btn" id="saveButton">💾 Sauvegarder</button><button class="btn danger" id="resetButton">🗑️ Réinitialiser</button></div>
 </section>
-
 <section id="city" class="view">
- <h1>Money City</h1>
- <p class="subtitle">Une ville qui grandit avec tes investissements.</p>
- <div class="stats">
-  <div class="card"><div class="stat-label">BÂTIMENTS</div><div class="stat-value" id="cityCount">0</div></div>
-  <div class="card"><div class="stat-label">QUARTIERS</div><div class="stat-value" id="districtCount">0</div></div>
-  <div class="card"><div class="stat-label">HABITANTS</div><div class="stat-value" id="population">0</div></div>
-  <div class="card"><div class="stat-label">VALEUR DE LA VILLE</div><div class="stat-value" id="cityValue">0 €</div></div>
- </div>
- <div class="city-world">
-  <div class="city-ground" id="cityGround">
-   <div class="road h"></div><div class="road v"></div>
-  </div>
-  <div class="city-caption">🏙️ MONEY CITY · Ton empire, ton territoire</div>
- </div>
- <div class="city-controls">
-  <button class="secondary" id="zoomOut">➖ Zoom</button>
-  <button class="secondary" id="zoomIn">➕ Zoom</button>
-  <button class="secondary" id="rotate">🔄 Tourner la ville</button>
-  <button class="secondary" id="resetView">↩️ Vue normale</button>
- </div>
- <div class="section-title"><h2>Développement urbain</h2></div>
- <div class="card">
-  <strong>Développe ton territoire</strong>
-  <p style="color:var(--muted);line-height:1.6">Achète des entreprises dans BUSINESS pour construire de nouveaux bâtiments. Les entreprises de luxe et les propriétés complètent ton empire.</p>
- </div>
+ <h1>Money City</h1><p class="subtitle">Une métropole qui s'étend avec tes investissements.</p>
+ <div class="stats"><div class="card"><div class="stat-label">BÂTIMENTS</div><div class="stat-value" id="cityCount">0</div></div><div class="card"><div class="stat-label">QUARTIERS</div><div class="stat-value" id="districtCount">0</div></div><div class="card"><div class="stat-label">HABITANTS</div><div class="stat-value" id="population">0</div></div><div class="card"><div class="stat-label">VALEUR DE LA VILLE</div><div class="stat-value" id="cityValue">0 €</div></div></div>
+ <div class="city-wrap"><div class="city-sky"></div><div class="city-ground" id="cityGround"><div class="road h"></div><div class="road v"></div></div><div class="city-caption">🏙️ MONEY CITY · Ton empire, ton territoire</div></div>
+ <div class="city-controls"><button class="btn" id="zoomOut">➖ Zoom</button><button class="btn" id="zoomIn">➕ Zoom</button><button class="btn" id="rotate">🔄 Tourner</button><button class="btn" id="resetView">↩️ Vue normale</button></div>
+ <div class="panel-title"><h2>Développement urbain</h2></div><div class="card"><p class="notice">Chaque entreprise achetée ajoute des bâtiments à ta ville. Les propriétés contribuent aussi à sa valeur.</p></div>
 </section>
-
 <section id="garage" class="view">
- <h1>Garage de luxe</h1>
- <p class="subtitle">Construis une collection de voitures prestigieuses.</p>
- <div class="stats">
-  <div class="card"><div class="stat-label">VÉHICULES</div><div class="stat-value" id="carCount">0</div></div>
-  <div class="card"><div class="stat-label">VALEUR DU GARAGE</div><div class="stat-value" id="carValue">0 €</div></div>
- </div>
- <div class="grid" id="carList"></div>
- <div class="section-title"><h2>Ma collection</h2></div>
- <div class="card" id="myCars">Aucune voiture pour le moment.</div>
+ <h1>Garage de prestige</h1><p class="subtitle">Voitures de sport, GT, supercars et hypercars. Collectionne sans limite.</p>
+ <div class="stats"><div class="card"><div class="stat-label">VÉHICULES</div><div class="stat-value" id="carCount">0</div></div><div class="card"><div class="stat-label">VALEUR DU GARAGE</div><div class="stat-value" id="carValue">0 €</div></div></div>
+ <div class="grid" id="carList"></div><div class="panel-title"><h2>Ma collection</h2></div><div class="card" id="myCars">Aucune voiture.</div>
 </section>
-
+<section id="marine" class="view">
+ <h1>Marina privée</h1><p class="subtitle">Développe ton patrimoine nautique avec des bateaux et yachts virtuels.</p>
+ <div class="stats"><div class="card"><div class="stat-label">BATEAUX</div><div class="stat-value" id="boatCount">0</div></div><div class="card"><div class="stat-label">VALEUR MARINE</div><div class="stat-value" id="boatValue">0 €</div></div></div>
+ <div class="grid" id="boatList"></div><div class="panel-title"><h2>Ma flotte</h2></div><div class="card" id="myBoats">Aucun bateau.</div>
+</section>
 <section id="properties" class="view">
- <h1>Immobilier</h1>
- <p class="subtitle">Investis dans des propriétés et développe ton patrimoine.</p>
- <div class="stats">
-  <div class="card"><div class="stat-label">PROPRIÉTÉS</div><div class="stat-value" id="propertyCount">0</div></div>
-  <div class="card"><div class="stat-label">VALEUR DU PATRIMOINE</div><div class="stat-value" id="propertyValue">0 €</div></div>
- </div>
- <div class="grid" id="propertyList"></div>
- <div class="section-title"><h2>Mes propriétés</h2></div>
- <div class="card" id="myProperties">Aucune propriété pour le moment.</div>
+ <h1>Immobilier</h1><p class="subtitle">Des appartements aux complexes de luxe.</p>
+ <div class="stats"><div class="card"><div class="stat-label">PROPRIÉTÉS</div><div class="stat-value" id="propertyCount">0</div></div><div class="card"><div class="stat-label">VALEUR DU PATRIMOINE</div><div class="stat-value" id="propertyValue">0 €</div></div></div>
+ <div class="grid" id="propertyList"></div><div class="panel-title"><h2>Mes propriétés</h2></div><div class="card" id="myProperties">Aucune propriété.</div>
+</section>
+<section id="character" class="view">
+ <h1>Ton personnage</h1><p class="subtitle">Personnalise ton avatar avec des tenues à collectionner. Les prix reflètent la rareté et le style des vêtements, pas une note de beauté.</p>
+ <div class="avatar-layout"><div class="avatar-stage"><span class="avatar-name" id="avatarName">PDG · Niveau 1</span><div class="avatar" id="avatar"><div class="hair"></div><div class="head"></div><div class="eye"></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div><div class="pants"></div><div class="shoes"></div></div></div><div class="card"><h2>👕 Boutique de vêtements</h2><p class="notice">Les articles achetés sont conservés dans ta garde-robe. Équipe les couleurs que tu préfères.</p><div id="clothesList" class="avatar-options"></div></div></div>
+</section>
+<section id="trading" class="view">
+ <h1>Marché virtuel</h1><p class="subtitle">Optionnel : investis une partie de tes crédits dans un marché fictif. Aucun argent réel, aucun achat réel.</p>
+ <div class="stats"><div class="card"><div class="stat-label">PORTEFEUILLE</div><div class="stat-value" id="portfolio">0 €</div></div><div class="card"><div class="stat-label">VALEUR DU MARCHÉ</div><div class="stat-value" id="marketValue">100 €</div></div><div class="card"><div class="stat-label">ACTIONS DÉTENUES</div><div class="stat-value" id="shares">0</div></div><div class="card"><div class="stat-label">GAIN / PERTE</div><div class="stat-value" id="marketPL">0 €</div></div></div>
+ <div class="card"><div class="panel-title" style="margin-top:0"><h2>📈 Action Empire Corp.</h2><span class="pill" id="marketTrend">Marché ouvert</span></div><div class="trade-chart" id="tradeChart"></div><p>Prix actuel : <b id="sharePrice">100 €</b> · Actions : <b id="shareCount">0</b></p><div class="actions"><button class="buy" id="buyShare">Acheter 1 action</button><button class="btn" id="sellShare">Vendre 1 action</button><button class="btn" id="toggleTrading">Désactiver le trading</button></div><p class="notice">Le cours varie automatiquement dans une plage limitée. Le trading peut être désactivé à tout moment. Il s'agit d'une simulation de jeu.</p></div>
 </section>
 </main>
-
-<footer>Money Empire 7.0 · Jeu de gestion · Argent virtuel uniquement</footer>
-<div id="toast"></div>
-
+<footer>Money Empire 8.2 · Jeu de gestion · Tous les crédits sont virtuels et sans valeur monétaire réelle.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
+"use strict";
 const businesses=[
- {name:"Petit commerce",icon:"🏪",base:25,income:2,color:"#29b879"},
- {name:"Café",icon:"☕",base:100,income:7,color:"#a76c45"},
- {name:"Restaurant",icon:"🍽️",base:400,income:22,color:"#d28a3b"},
- {name:"Garage auto",icon:"🚗",base:1500,income:75,color:"#4b9db8"},
- {name:"Salle de sport",icon:"🏋️",base:6000,income:240,color:"#a17bd0"},
- {name:"Supermarché",icon:"🛒",base:20000,income:750,color:"#5caa62"},
- {name:"Concessionnaire",icon:"🏎️",base:75000,income:2500,color:"#cf5757"},
- {name:"Hôtel",icon:"🏨",base:250000,income:8500,color:"#6d8ed0"},
- {name:"Centre commercial",icon:"🏬",base:900000,income:28000,color:"#bd78bd"},
- {name:"Usine",icon:"🏭",base:3500000,income:95000,color:"#8e9b9b"},
- {name:"Banque",icon:"🏦",base:12000000,income:330000,color:"#d6b74e"},
- {name:"Tour de bureaux",icon:"🏙️",base:50000000,income:1200000,color:"#65a5b8"},
- {name:"Aéroport",icon:"✈️",base:200000000,income:5000000,color:"#83b7d5"},
- {name:"Empire mondial",icon:"🌐",base:1000000000,income:30000000,color:"#e1bc59"}
+ {name:"Petit commerce",icon:"🏪",base:40,income:1,color:"#29b879"},{name:"Café",icon:"☕",base:180,income:4,color:"#a76c45"},{name:"Restaurant",icon:"🍽️",base:750,income:13,color:"#d28a3b"},{name:"Garage auto",icon:"🔧",base:3200,income:42,color:"#4b9db8"},{name:"Salle de sport",icon:"🏋️",base:14000,income:135,color:"#a17bd0"},{name:"Supermarché",icon:"🛒",base:65000,income:430,color:"#5caa62"},{name:"Concessionnaire",icon:"🏎️",base:280000,income:1450,color:"#cf5757"},{name:"Hôtel",icon:"🏨",base:1250000,income:4900,color:"#6d8ed0"},{name:"Centre commercial",icon:"🏬",base:6000000,income:17000,color:"#bd78bd"},{name:"Usine",icon:"🏭",base:28000000,income:62000,color:"#8e9b9b"},{name:"Banque",icon:"🏦",base:140000000,income:230000,color:"#d6b74e"},{name:"Tour de bureaux",icon:"🏙️",base:800000000,income:850000,color:"#65a5b8"},{name:"Aéroport",icon:"✈️",base:5000000000,income:3200000,color:"#83b7d5"},{name:"Empire mondial",icon:"🌐",base:35000000000,income:12500000,color:"#e1bc59"},{name:"Centre de données",icon:"🖥️",base:180000000000,income:52000000,color:"#62b6db"},{name:"Port industriel",icon:"⚓",base:900000000000,income:210000000,color:"#3d9db0"},{name:"Studio de jeux",icon:"🎮",base:4500000000000,income:900000000,color:"#a77be8"},{name:"Station spatiale",icon:"🛰️",base:25000000000000,income:4500000000,color:"#9db6d8"}
 ];
 const cars=[
- {name:"Citadine sportive",icon:"🚗",price:5000},
- {name:"Coupé premium",icon:"🏎️",price:50000},
- {name:"Supercar",icon:"🏎️",price:500000},
- {name:"Hypercar",icon:"🚀",price:5000000},
- {name:"Collection exclusive",icon:"💎",price:50000000}
+ ["Citadine sportive","🚗",12000],["Coupé premium","🏎️",85000],["Berline de luxe","🚘",190000],["Muscle car","💪",320000],["GT italienne","🏎️",850000],["Supercar","🏎️",2200000],["Hypercar","🚀",12500000],["SUV prestige","🚙",750000],["Roadster","🏁",1450000],["Limousine","🚖",4200000],["Voiture électrique GT","⚡",980000],["Collection exclusive","💎",85000000],["Prototype de course","🏆",160000000],["Concept futuriste","🛸",650000000]
+].map(x=>({name:x[0],icon:x[1],price:x[2]}));
+const bikes=[["Moto urbaine","🏍️",3500],["Roadster 900","🏍️",18000],["Sportive","🏁",65000],["Superbike","🏍️",250000],["Moto de collection","💎",1250000],["Prototype électrique","⚡",6500000]].map(x=>({name:x[0],icon:x[1],price:x[2]}));
+const boats=[
+ ["Jet-ski","🌊",18000,3],
+ ["Bateau de pêche","🚤",85000,12],
+ ["Vedette","🛥️",420000,45],
+ ["Voilier","⛵",950000,90],
+ ["Yacht","🛥️",8500000,650],
+ ["Superyacht","🚢",95000000,7200],
+ ["Navire d'exploration","⚓",450000000,38000],
+ ["Bateau de course","🏁",780000000,65000],
+ ["Catamaran de luxe","⛵",1250000000,110000],
+ ["Yacht sportif","🛥️",2400000000,220000],
+ ["Bateau de croisière","🚢",5200000000,480000],
+ ["Navire cargo","🚢",11000000000,950000],
+ ["Brise-glace","🧊",23000000000,1900000],
+ ["Navire de recherche","🔬",48000000000,3900000],
+ ["Méga-yacht","💎",95000000000,7800000],
+ ["Paquebot de prestige","🛳️",180000000000,15000000],
+ ["Porte-conteneurs géant","⚓",360000000000,30000000],
+ ["Yacht impérial","👑",720000000000,62000000],
+ ["Sous-marin d'exploration","🌊",1450000000000,125000000],
+ ["Palais flottant","🏰",3000000000000,270000000]
+].map(x=>({name:x[0],icon:x[1],price:x[2],income:x[3]}));
+const properties=[["Studio", "🏢",25000,5],["Appartement familial","🏠",180000,28],["Maison moderne","🏡",850000,125],["Villa de luxe","🏰",6500000,850],["Penthouse","🌆",42000000,6200],["Résidence privée","🏛️",250000000,38000],["Complexe hôtelier","🏖️",1800000000,280000]].map(x=>({name:x[0],icon:x[1],price:x[2],income:x[3]}));
+const clothes=[
+ {name:"T-shirt essentiel",type:"shirt",price:0,shirt:"#188c5d",pants:"#24384e",owned:true,rarity:"Offert"},
+ {name:"Ensemble urbain",type:"shirt",price:2500,shirt:"#3978b9",pants:"#222b39",rarity:"Classique"},
+ {name:"Costume business",type:"shirt",price:25000,shirt:"#242a39",pants:"#151b26",rarity:"Premium"},
+ {name:"Veste émeraude",type:"shirt",price:125000,shirt:"#0b9a65",pants:"#202a2d",rarity:"Rare"},
+ {name:"Tenue grand luxe",type:"shirt",price:850000,shirt:"#b18b43",pants:"#2c2630",rarity:"Épique"},
+ {name:"Costume impérial",type:"shirt",price:8500000,shirt:"#8d3f9f",pants:"#19172b",rarity:"Légendaire"},
+ {name:"Cheveux châtain",type:"hair",price:0,hair:"#30251e",owned:true,rarity:"Offert"},
+ {name:"Cheveux blond",type:"hair",price:8000,hair:"#d8b45d",rarity:"Classique"},
+ {name:"Cheveux noir",type:"hair",price:8000,hair:"#151515",rarity:"Classique"},
+ {name:"Cheveux argent",type:"hair",price:450000,hair:"#c4d0d5",rarity:"Épique"},
+ {name:"T-shirt premium",type:"shirt",price:1000000,shirt:"#1b9c82",pants:"#24384e",rarity:"Légendaire"},
+ {name:"Costume de magnat",type:"shirt",price:5000000,shirt:"#c49a42",pants:"#20202b",rarity:"Mythique"},
+ {name:"Tenue impériale",type:"shirt",price:20000000,shirt:"#7b35a6",pants:"#171322",rarity:"Mythique"},
+ {name:"Pantalon cargo",type:"pants",price:12000,pants:"#596b4b",rarity:"Classique"},
+ {name:"Pantalon premium",type:"pants",price:250000,pants:"#353b54",rarity:"Rare"},
+ {name:"Pantalon en soie",type:"pants",price:2500000,pants:"#a58b5c",rarity:"Épique"},
+ {name:"Sneakers classiques",type:"shoes",price:18000,shoes:"#f0eee7",rarity:"Classique"},
+ {name:"Sneakers néon",type:"shoes",price:350000,shoes:"#49d5d0",rarity:"Rare"},
+ {name:"Chaussures de luxe",type:"shoes",price:1800000,shoes:"#d7b35e",rarity:"Épique"},
+ {name:"Chaussures royales",type:"shoes",price:12000000,shoes:"#9c65d6",rarity:"Légendaire"},
+ {name:"Coupe argent platine",type:"hair",price:2500000,hair:"#d9e2e8",rarity:"Épique"},
+ {name:"Coupe dorée",type:"hair",price:12000000,hair:"#e0b84c",rarity:"Légendaire"},
+ {name:"Coupe galaxie",type:"hair",price:50000000,hair:"#7654bd",rarity:"Mythique"},
+ {name:"Manteau de PDG",type:"shirt",price:75000000,shirt:"#253b55",pants:"#111827",rarity:"Mythique"},
+ {name:"Smoking diamant",type:"shirt",price:150000000,shirt:"#b7d4dc",pants:"#17212c",rarity:"Légendaire"},
+ {name:"Pantalon obsidienne",type:"pants",price:18000000,pants:"#17151f",rarity:"Légendaire"},
+ {name:"Baskets plasma",type:"shoes",price:35000000,shoes:"#55d9e8",rarity:"Mythique"},
+ {name:"Bottes royales",type:"shoes",price:85000000,shoes:"#b68a45",rarity:"Légendaire"},
+ {name:"Cheveux bleu électrique",type:"hair",price:90000000,hair:"#277be8",rarity:"Mythique"}
 ];
-const properties=[
- {name:"Petit appartement",icon:"🏢",price:10000,income:8},
- {name:"Maison moderne",icon:"🏡",price:100000,income:80},
- {name:"Villa de luxe",icon:"🏰",price:1000000,income:900},
- {name:"Penthouse",icon:"🌆",price:10000000,income:10000},
- {name:"Résidence privée",icon:"🏛️",price:100000000,income:120000}
-];
-const defaults={
- money:0,totalEarned:0,clicks:0,clickPower:1,clickLevel:0,
- owned:Array(14).fill(0),prestiges:0,xp:0,level:1,dailyDay:"",
- missionClaimed:false,employees:0,cars:[],properties:[],
- achievements:[],lastSave:Date.now()
-};
-let S={...defaults};
-let zoom=1,rotation=45;
+const defaults={money:0,totalEarned:0,clicks:0,clickPower:1,clickLevel:0,owned:Array(18).fill(0),prestiges:0,xp:0,level:1,dailyDay:"",missionClaimed:false,employees:0,cars:[],bikes:[],boats:[],properties:[],clothes:[0,6],equippedClothes:{shirt:0,hair:6,pants:null,shoes:null},shirt:"#188c5d",pants:"#24384e",hair:"#30251e",shoes:"#e8e8df",achievements:[],lastSave:Date.now(),shares:0,avgSharePrice:100,trading:true,marketPrice:100,contractDay:"",contractsDone:0};
+let S={...defaults,owned:defaults.owned.slice()};
+let zoom=1,rotation=45,marketHistory=Array(18).fill(100),toastTimer=null,workReady=true;
 const $=id=>document.getElementById(id);
+function fmt(n){n=Math.floor(Number(n)||0);if(n>=1e15)return(n/1e15).toFixed(2)+" BQ€";if(n>=1e12)return(n/1e12).toFixed(2)+" T€";if(n>=1e9)return(n/1e9).toFixed(2)+" Md€";if(n>=1e6)return(n/1e6).toFixed(2)+" M€";if(n>=1e3)return(n/1e3).toFixed(2)+" k€";return n.toLocaleString("fr-FR")+" €"}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2400)}
+function load(){try{const raw=localStorage.getItem("moneyEmpire8")||localStorage.getItem("moneyEmpire7")||localStorage.getItem("moneyEmpire6")||localStorage.getItem("moneyEmpire3");if(raw){const old=JSON.parse(raw);S={...defaults,...old};S.owned=Array.from({length:businesses.length},(_,i)=>Math.max(0,Number(old.owned?.[i])||0));for(const k of ["cars","bikes","boats","properties","clothes","achievements"])S[k]=Array.isArray(old[k])?old[k]:defaults[k].slice();S.employees=Math.max(0,Number(old.employees)||0);S.shares=Math.max(0,Number(old.shares)||0);
+if(!S.equippedClothes){S.equippedClothes={shirt:0,hair:6,pants:null,shoes:null};const si=clothes.findIndex(c=>c.type==="shirt"&&c.shirt===S.shirt),hi=clothes.findIndex(c=>c.type==="hair"&&c.hair===S.hair);if(si>=0&&S.clothes.includes(si))S.equippedClothes.shirt=si;if(hi>=0&&S.clothes.includes(hi))S.equippedClothes.hair=hi;}
+S.shoes=S.shoes||"#e8e8df";}}catch(e){S={...defaults,owned:defaults.owned.slice()};toast("Sauvegarde illisible : nouvelle partie chargée.")}const elapsed=Math.max(0,Math.min(28800,(Date.now()-(S.lastSave||Date.now()))/1000));const offline=Math.floor(getIncome()*elapsed);if(offline>0){S.money+=offline;S.totalEarned+=offline;setTimeout(()=>toast("Bon retour ! +"+fmt(offline)+" gagnés hors ligne."),500)}S.lastSave=Date.now()}
+function save(){try{S.lastSave=Date.now();localStorage.setItem("moneyEmpire8",JSON.stringify(S))}catch(e){toast("Sauvegarde impossible : stockage du navigateur plein.")}}
+function clothingBonus(){const eq=S.equippedClothes||{};return Object.values(eq).reduce((sum,id)=>sum+(Number.isInteger(id)&&clothes[id]?clothes[id].price/20000000:0),0)}
+function mult(){return (1+S.prestiges*.2)*(1+clothingBonus())}
+function cost(i){return Math.floor(businesses[i].base*Math.pow(1.5,S.owned[i]))}
+function clickCost(){return Math.floor(150*Math.pow(3,S.clickLevel))}
+function prestigeTarget(){return Math.floor(5000000*Math.pow(3,S.prestiges))}
+function wages(){return S.employees*8}
+function businessIncome(){return businesses.reduce((a,b,i)=>a+b.income*S.owned[i],0)}
+function propertyIncome(){return properties.reduce((a,p,i)=>a+p.income*S.properties.filter(x=>x===i).length,0)}
+function boatIncome(){return S.boats.reduce((a,i)=>a+(boats[i]?.income||0),0)}
+function boatIncome(){
+ return S.boats.reduce((total,i)=>
+  total+(boats[i]?.income||0),0);
+}
 
-function load(){
- try{
-  let raw=localStorage.getItem("moneyEmpire7")||
-          localStorage.getItem("moneyEmpire6")||
-          localStorage.getItem("moneyEmpire3");
-  if(raw){
-   const old=JSON.parse(raw);
-   S={...defaults,...old};
-   S.owned=Array.from({length:14},(_,i)=>Number(old.owned?.[i])||0);
-   S.cars=Array.isArray(old.cars)?old.cars:[];
-   S.properties=Array.isArray(old.properties)?old.properties:[];
-   S.achievements=Array.isArray(old.achievements)?old.achievements:[];
-   S.employees=Number(old.employees)||0;
-  }
- }catch(e){S={...defaults,owned:defaults.owned.slice()}}
- const elapsed=Math.max(0,Math.min(28800,(Date.now()-(S.lastSave||Date.now()))/1000));
- const offline=Math.floor(getIncome()*elapsed);
- if(offline>0){S.money+=offline;S.totalEarned+=offline;setTimeout(()=>toast("Bienvenue ! +"+fmt(offline)+" gagnés hors ligne."),500)}
- S.lastSave=Date.now();
+function clothingBonus(){
+ const eq=S.equippedClothes||{};
+ return Object.values(eq).reduce((total,id)=>
+  total+(Number.isInteger(id)&&clothes[id]
+  ?clothes[id].price/20000000:0),0);
 }
-function save(){
- S.lastSave=Date.now();
- localStorage.setItem("moneyEmpire7",JSON.stringify(S));
-}
-function fmt(n){
- n=Math.floor(n||0);
- if(n>=1e12)return (n/1e12).toFixed(2)+" T€";
- if(n>=1e9)return (n/1e9).toFixed(2)+" Md€";
- if(n>=1e6)return (n/1e6).toFixed(2)+" M€";
- if(n>=1e3)return (n/1e3).toFixed(2)+" k€";
- return n.toLocaleString("fr-FR")+" €";
-}
-function multiplier(){return 1+S.prestiges*.25}
-function getWages(){return S.employees*2}
+
 function getIncome(){
- let businessIncome=businesses.reduce((sum,b,i)=>sum+b.income*S.owned[i],0);
- let propertyIncome=properties.reduce((sum,p,i)=>sum+p.income*S.properties.filter(x=>x===i).length,0);
- return Math.max(0,(businessIncome+propertyIncome)*multiplier()-getWages());
-}
-function earn(n){
- if(n<=0)return;
- S.money+=n;S.totalEarned+=n;
- S.xp+=Math.max(1,Math.floor(n/5));
- while(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;toast("Niveau "+S.level+" atteint !")}
-}
-function toast(msg){
- $("toast").textContent=msg;$("toast").classList.add("show");
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2300);
-}
-function cost(i){return Math.floor(businesses[i].base*Math.pow(1.16,S.owned[i]))}
-function clickCost(){return Math.floor(50*Math.pow(2.1,S.clickLevel))}
-function prestigeTarget(){return 1000000*(S.prestiges+1)}
-function buyBusiness(i){
- const c=cost(i);
- if(S.money<c)return;
- S.money-=c;S.owned[i]++;
- toast(businesses[i].name+" acheté !");
- render();
-}
-function renderBusinesses(){
- $("businessList").innerHTML="";
- businesses.forEach((b,i)=>{
-  const c=cost(i),owned=S.owned[i];
-  const el=document.createElement("div");el.className="item";
-  el.innerHTML=`<div class="item-icon">${b.icon}</div>
-   <div class="item-info"><strong>${b.name}</strong>
-   <small>Possédées : ${owned} · +${fmt(b.income*multiplier())}/s chacune</small>
-   <div class="progress"><span style="width:${Math.min(100,owned*10)}%"></span></div></div>
-   <button class="buy" ${S.money<c?"disabled":""}>${fmt(c)}</button>`;
-  el.querySelector("button").onclick=()=>buyBusiness(i);
-  $("businessList").appendChild(el);
- });
-}
-function shade(hex,amount){
- let n=parseInt(hex.slice(1),16);
- let r=Math.max(0,Math.min(255,(n>>16)+amount));
- let g=Math.max(0,Math.min(255,((n>>8)&255)+amount));
- let b=Math.max(0,Math.min(255,(n&255)+amount));
- return "#"+(r<<16|g<<8|b).toString(16).padStart(6,"0");
-}
-function renderCity(){
- const ground=$("cityGround");
- ground.querySelectorAll(".building,.tree").forEach(e=>e.remove());
- const positions=[
-  [7,7],[27,7],[67,7],[87,7],[7,27],[27,27],[67,27],[87,27],
-  [7,67],[27,67],[67,67],[87,67],[7,87],[27,87],[67,87],[87,87],
-  [17,17],[77,17],[17,77],[77,77],[47,7],[47,87],[7,47],[87,47]
- ];
- let count=0;
- businesses.forEach((b,i)=>{
-  for(let n=0;n<Math.min(S.owned[i],5);n++){
-   const pos=positions[count%positions.length];
-   const el=document.createElement("div");el.className="building";
-   el.style.left=pos[0]+"%";el.style.top=pos[1]+"%";
-   const h=35+(i%5)*13+Math.min(n,3)*9;
-   el.style.setProperty("--height",h+"px");
-   el.style.setProperty("--roof",b.color);
-   el.style.setProperty("--side",shade(b.color,-35));
-   el.style.setProperty("--front",shade(b.color,-55));
-   el.innerHTML=`<div class="roof"></div><div class="side"></div><div class="front"></div><div class="windows"></div><div class="label">${b.icon} ${b.name}</div>`;
-   ground.appendChild(el);count++;
-  }
- });
- for(let i=0;i<6;i++){
-  const tree=document.createElement("div");tree.className="tree";
-  tree.textContent="🌳";tree.style.left=([15,82,48,48,13,85][i])+"%";
-  tree.style.top=([48,45,12,84,82,15][i])+"%";ground.appendChild(tree);
- }
- const propertiesCount=S.properties.length;
- $("cityCount").textContent=count+propertiesCount;
- $("districtCount").textContent=Math.min(6,Math.ceil((count+propertiesCount)/3));
- $("population").textContent=fmt((count+propertiesCount)*120);
- $("cityValue").textContent=fmt(count*25000+propertiesCount*100000);
-}
-function renderCars(){
- $("carList").innerHTML="";
- cars.forEach((c,i)=>{
-  const owned=S.cars.includes(i);
-  const el=document.createElement("div");el.className="item";
-  el.innerHTML=`<div class="item-icon">${c.icon}</div><div class="item-info"><strong>${c.name}</strong><small>Prix : ${fmt(c.price)}</small></div><button class="buy" ${owned||S.money<c.price?"disabled":""}>${owned?"Possédée":fmt(c.price)}</button>`;
+ return Math.max(0,Math.floor(
+  (businessIncome()+propertyIncome()+boatIncome()+S.employees*18)
+  *(1+S.prestiges*.2)
+  *(1+clothingBonus())
+  -wages()
+ ));
+}function earn(n){n=Math.max(0,Math.floor(n||0));if(!n)return;S.money+=n;S.totalEarned+=n;S.xp+=Math.max(1,Math.floor(n/10));while(S.xp>=S.level*140){S.xp-=S.level*140;S.level++;toast("Niveau "+S.level+" atteint !")}}
+function buyBusiness(i){const c=cost(i);if(S.money<c)return;S.money-=c;S.owned[i]++;toast(businesses[i].name+" acheté !");render();save()}
+function shade(hex,a){const n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+a)),g=Math.max(0,Math.min(255,((n>>8)&255)+a)),b=Math.max(0,Math.min(255,((n)&255)+a));return"#"+(r<<16|g<<8|b).toString(16).padStart(6,"0")}
+function renderBusinesses(){$("businessList").innerHTML="";businesses.forEach((b,i)=>{const c=cost(i),owned=S.owned[i],el=document.createElement("div");el.className="item";el.innerHTML=`<div class="item-icon">${b.icon}</div><div class="item-info"><strong>${b.name}</strong><small>Possédées : ${owned} · +${fmt(b.income*mult())}/s chacune</small><div class="progress"><span style="width:${Math.min(100,owned*8)}%"></span></div></div><button class="buy" ${S.money<c?"disabled":""}>${fmt(c)}</button>`;el.querySelector("button").onclick=()=>buyBusiness(i);$("businessList").appendChild(el)})}
+function renderCity(){const ground=$("cityGround");ground.querySelectorAll(".building,.tree").forEach(e=>e.remove());const positions=[[7,7],[27,7],[67,7],[87,7],[7,27],[27,27],[67,27],[87,27],[7,67],[27,67],[67,67],[87,67],[7,87],[27,87],[67,87],[87,87],[17,17],[77,17],[17,77],[77,77],[47,7],[47,87],[7,47],[87,47]];let count=0;businesses.forEach((b,i)=>{for(let n=0;n<Math.min(S.owned[i],5);n++){const p=positions[count%positions.length],el=document.createElement("div");el.className="building";el.style.left=p[0]+"%";el.style.top=p[1]+"%";const h=35+(i%5)*13+Math.min(n,3)*9;el.style.setProperty("--height",h+"px");el.style.setProperty("--roof",b.color);el.style.setProperty("--side",shade(b.color,-35));el.style.setProperty("--front",shade(b.color,-55));el.innerHTML=`<div class="roof"></div><div class="side"></div><div class="front"></div><div class="windows"></div><div class="label">${b.icon} ${b.name}</div>`;ground.appendChild(el);count++}});for(let i=0;i<7;i++){const t=document.createElement("div");t.className="tree";t.textContent="🌳";t.style.left=[15,82,48,48,13,85,50][i]+"%";t.style.top=[48,45,12,84,82,15,50][i]+"%";ground.appendChild(t)}const pc=S.properties.length;$("cityCount").textContent=count+pc;$("districtCount").textContent=Math.min(8,Math.ceil((count+pc)/3));$("population").textContent=fmt((count+pc)*160);$("cityValue").textContent=fmt(count*35000+pc*properties[0].price)}
+function renderAssetList(list,ownedKey,targetId,ownedId,valueId,collectionId){$(targetId).innerHTML="";list.forEach((x,i)=>{const own=S[ownedKey].includes(i),el=document.createElement("div");el.className="item";el.innerHTML=`<div class="item-icon">${x.icon}</div><div class="item-info"><strong>${x.name}</strong><small>Prix : ${fmt(x.price)}${x.income?` · Revenu : ${fmt(x.income)}/s`:""}</small></div><button class="buy" ${own||S.money<x.price?"disabled":""}>${own?"Possédé":fmt(x.price)}</button>`;el.querySelector("button").onclick=()=>{if(own||S.money<x.price)return;S.money-=x.price;S[ownedKey].push(i);toast(x.name+" ajouté à ta collection !");render();save()};$(targetId).appendChild(el)});$(ownedId).textContent=S[ownedKey].length;$(valueId).textContent=fmt(S[ownedKey].reduce((n,i)=>n+list[i].price,0));$(collectionId).innerHTML=S[ownedKey].length?S[ownedKey].map(i=>list[i].icon+" "+list[i].name+(list[i].income?" · "+fmt(list[i].income)+"/s":"")).join("<br>"):"Aucun élément pour le moment."}
+function renderProperties(){$("propertyList").innerHTML="";properties.forEach((p,i)=>{const own=S.properties.includes(i),el=document.createElement("div");el.className="item";el.innerHTML=`<div class="item-icon">${p.icon}</div><div class="item-info"><strong>${p.name}</strong><small>Prix : ${fmt(p.price)} · Revenu : ${fmt(p.income)}/s</small></div><button class="buy" ${own||S.money<p.price?"disabled":""}>${own?"Possédée":fmt(p.price)}</button>`;el.querySelector("button").onclick=()=>{if(own||S.money<p.price)return;S.money-=p.price;S.properties.push(i);toast(p.name+" achetée !");render();save()};$("propertyList").appendChild(el)});$("propertyCount").textContent=S.properties.length;$("propertyValue").textContent=fmt(S.properties.reduce((n,i)=>n+properties[i].price,0));$("myProperties").innerHTML=S.properties.length?S.properties.map(i=>properties[i].icon+" "+properties[i].name).join("<br>"):"Aucune propriété."}
+function renderContracts(){const tasks=[{name:"Livraison express",desc:"Effectue 25 clics",goal:25,progress:S.clicks,reward:Math.max(300,Math.floor(S.level*180))},{name:"Développeur local",desc:"Possède 3 entreprises",goal:3,progress:S.owned.reduce((a,b)=>a+b,0),reward:Math.max(1200,S.level*550)},{name:"Investisseur immobilier",desc:"Achète une propriété",goal:1,progress:S.properties.length,reward:Math.max(2500,S.level*1000)}];$("contracts").innerHTML="";tasks.forEach((t,i)=>{const key="contract"+i,claimed=!!S[key],done=t.progress>=t.goal,el=document.createElement("div");el.className="item";el.innerHTML=`<div class="item-icon">${["📦","🏢","🏡"][i]}</div><div class="item-info"><strong>${t.name}</strong><small>${t.desc} · ${Math.min(t.progress,t.goal)}/${t.goal}</small></div><button class="buy" ${!done||claimed?"disabled":""}>${claimed?"Validé":fmt(t.reward)}</button>`;el.querySelector("button").onclick=()=>{if(!done||S[key])return;S[key]=true;earn(t.reward);toast("Contrat terminé : +"+fmt(t.reward));render();save()};$("contracts").appendChild(el)})}
+function renderClothes(){
+ $("clothesList").innerHTML="";
+ const slotNames={shirt:"Hauts",pants:"Pantalons",hair:"Coiffures",shoes:"Chaussures"};
+ const summary=document.createElement("p");summary.className="notice";
+ summary.textContent="Bonus actuel : +"+(clothingBonus()*100).toFixed(2)+"% de revenus par seconde. Chaque tranche de 1 000 000 € de prix donne +5% quand l'article est équipé. Les bonus des emplacements équipés s'additionnent.";
+ $("clothesList").appendChild(summary);
+ clothes.forEach((c,i)=>{
+  const own=S.clothes.includes(i),equipped=(S.equippedClothes||{})[c.type]===i;
+  const bonus=c.price/20000000*100;
+  const el=document.createElement("div");el.className="option-row";
+  el.innerHTML=`<div><strong>${c.name}</strong><small>${slotNames[c.type]||"Style"} · ${c.rarity} · ${c.price?fmt(c.price):"Offert"} · Bonus : +${bonus.toFixed(2)}%</small></div><button class="buy" ${!own&&S.money<c.price?"disabled":""}>${equipped?"Équipé":own?"Équiper":fmt(c.price)}</button>`;
   el.querySelector("button").onclick=()=>{
-   if(owned||S.money<c.price)return;
-   S.money-=c.price;S.cars.push(i);toast(c.name+" achetée !");
-   render();
+   if(!own){if(S.money<c.price)return;S.money-=c.price;S.clothes.push(i)}
+   if(!S.equippedClothes)S.equippedClothes={shirt:0,hair:6,pants:null,shoes:null};
+   S.equippedClothes[c.type]=i;
+   if(c.shirt)S.shirt=c.shirt;
+   if(c.pants)S.pants=c.pants;
+   if(c.hair)S.hair=c.hair;
+   if(c.shoes)S.shoes=c.shoes;
+   toast(c.name+" équipé ! Bonus total : +"+(clothingBonus()*100).toFixed(2)+"%");
+   render();save();
   };
-  $("carList").appendChild(el);
- });
- $("carCount").textContent=S.cars.length;
- $("carValue").textContent=fmt(S.cars.reduce((n,i)=>n+cars[i].price,0));
- $("myCars").innerHTML=S.cars.length?S.cars.map(i=>cars[i].icon+" "+cars[i].name).join("<br>"):"Aucune voiture pour le moment.";
-}
-function renderProperties(){
- $("propertyList").innerHTML="";
- properties.forEach((p,i)=>{
-  const owned=S.properties.includes(i);
-  const el=document.createElement("div");el.className="item";
-  el.innerHTML=`<div class="item-icon">${p.icon}</div><div class="item-info"><strong>${p.name}</strong><small>Prix : ${fmt(p.price)} · Revenu : ${fmt(p.income)}/s</small></div><button class="buy" ${owned||S.money<p.price?"disabled":""}>${owned?"Possédée":fmt(p.price)}</button>`;
-  el.querySelector("button").onclick=()=>{
-   if(owned||S.money<p.price)return;
-   S.money-=p.price;S.properties.push(i);toast(p.name+" achetée !");
-   render();
-  };
-  $("propertyList").appendChild(el);
- });
- $("propertyCount").textContent=S.properties.length;
- $("propertyValue").textContent=fmt(S.properties.reduce((n,i)=>n+properties[i].price,0));
- $("myProperties").innerHTML=S.properties.length?S.properties.map(i=>properties[i].icon+" "+properties[i].name).join("<br>"):"Aucune propriété pour le moment.";
-}
-function renderAchievements(){
- const total=S.owned.reduce((a,b)=>a+b,0);
- const goals=[
-  ["💰","Premier argent",S.totalEarned>=1000],
-  ["🏢","Entrepreneur",total>=5],
-  ["🏙️","Magnat immobilier",S.properties.length>=2],
-  ["🏎️","Collectionneur",S.cars.length>=2],
-  ["👑","Prestige",S.prestiges>=1],
-  ["⭐","Niveau 10",S.level>=10]
- ];
- $("achievements").innerHTML="";
- goals.forEach((g,i)=>{
-  const done=g[2];
-  if(done&&!S.achievements.includes(i)){S.achievements.push(i);toast("Succès débloqué : "+g[1])}
-  const el=document.createElement("div");el.className="card";
-  el.innerHTML=`<strong>${g[0]} ${g[1]}</strong><p style="color:var(--muted);font-size:12px">${done?"Débloqué ✓":"Pas encore débloqué"}</p>`;
-  $("achievements").appendChild(el);
+  $("clothesList").appendChild(el);
  });
 }
-function render(){
- $("money").textContent=fmt(S.money);
- $("headerMoney").textContent=fmt(S.money);
- $("income").textContent=fmt(getIncome());
- $("owned").textContent=S.owned.reduce((a,b)=>a+b,0);
- $("level").textContent=S.level;
- $("clickValue").textContent=fmt(S.clickPower*multiplier());
- $("totalEarned").textContent=fmt(S.totalEarned);
- $("totalClicks").textContent=S.clicks;
- $("prestiges").textContent=S.prestiges;
- $("multiplier").textContent="x"+multiplier().toFixed(2);
- $("xpText").textContent="XP : "+S.xp+" / "+(S.level*100);
- $("xpBar").style.width=(S.xp/(S.level*100)*100)+"%";
- $("upgradeClick").textContent="⚡ Améliorer le clic · "+fmt(clickCost());
- $("daily").textContent=S.dailyDay===new Date().toDateString()?"🎁 Bonus récupéré":"🎁 Bonus quotidien";
- $("prestige").textContent="👑 Prestige · "+fmt(prestigeTarget());
- $("employees").textContent=S.employees;
- $("wages").textContent=fmt(getWages());
- $("hire").disabled=S.money<2000;
- $("missionReward").disabled=S.missionClaimed||S.owned.reduce((a,b)=>a+b,0)<1;
- $("missionReward").textContent=S.missionClaimed?"Terminée":"+500 €";
- $("missionTitle").textContent=S.missionClaimed?"Première mission terminée":"Premier investissement";
- $("missionDesc").textContent=S.missionClaimed?"Continue à développer ton empire.":"Achète ta première entreprise.";
- renderBusinesses();renderCity();renderCars();renderProperties();renderAchievements();
-}
-$("clickButton").onclick=()=>{
- earn(S.clickPower*multiplier());S.clicks++;render();
-};
-$("upgradeClick").onclick=()=>{
- const c=clickCost();
- if(S.money<c){toast("Pas assez d'argent !");return}
- S.money-=c;S.clickLevel++;S.clickPower*=2;toast("Clic amélioré !");render();
-};
-$("daily").onclick=()=>{
- const today=new Date().toDateString();
- if(S.dailyDay===today){toast("Bonus déjà récupéré.");return}
- const reward=Math.max(250,Math.floor(getIncome()*60+250));
- S.dailyDay=today;earn(reward);toast("Bonus : "+fmt(reward));render();save();
-};
-$("prestige").onclick=()=>{
- const target=prestigeTarget();
- if(S.totalEarned<target){toast("Il faut avoir gagné "+fmt(target)+" au total.");return}
- if(!confirm("Faire un prestige ? Tes entreprises, propriétés et ton argent seront réinitialisés. Tu gagneras +25% de revenus permanents."))return;
- S.money=0;S.owned=Array(14).fill(0);S.properties=[];
- S.clickPower=1;S.clickLevel=0;S.employees=0;S.prestiges++;
- S.missionClaimed=false;toast("Prestige effectué !");render();save();
-};
-$("hire").onclick=()=>{
- if(S.money<2000)return;
- S.money-=2000;S.employees++;toast("Employé recruté !");render();
-};
-$("missionReward").onclick=()=>{
- if(S.missionClaimed||S.owned.reduce((a,b)=>a+b,0)<1)return;
- S.missionClaimed=true;earn(500);toast("Mission terminée : +500 €");render();save();
-};
+function renderAvatar(){$("avatar").style.setProperty("--shirt",S.shirt);$("avatar").style.setProperty("--pants",S.pants);$("avatar").style.setProperty("--hair",S.hair);$("avatar").style.setProperty("--shoes",S.shoes||"#e8e8df");$("avatarName").textContent="PDG · Niveau "+S.level+" · +"+(clothingBonus()*100).toFixed(1)+"%"}
+function renderAchievements(){const total=S.owned.reduce((a,b)=>a+b,0),goals=[["💰","Premier capital",S.totalEarned>=1000],["🏢","Entrepreneur",total>=5],["🏙️","Magnat immobilier",S.properties.length>=2],["🚘","Collectionneur",S.cars.length>=3],["🛥️","Capitaine",S.boats.length>=2],["👑","Prestige",S.prestiges>=1],["⭐","Niveau 10",S.level>=10]];$("achievements").innerHTML="";goals.forEach((g,i)=>{const done=g[2];if(done&&!S.achievements.includes(i)){S.achievements.push(i);toast("Succès débloqué : "+g[1])}const el=document.createElement("div");el.className="card";el.innerHTML=`<strong>${g[0]} ${g[1]}</strong><p class="notice">${done?"Débloqué ✓":"Pas encore débloqué"}</p>`;$("achievements").appendChild(el)})}
+function renderMoney(){$("money").textContent=fmt(S.money);$("headerMoney").textContent=fmt(S.money);$("income").textContent=fmt(getIncome());$("owned").textContent=S.owned.reduce((a,b)=>a+b,0);$("level").textContent=S.level;$("clickValue").textContent=fmt(S.clickPower*mult());$("totalEarned").textContent=fmt(S.totalEarned);$("totalClicks").textContent=S.clicks;$("prestiges").textContent=S.prestiges;$("multiplier").textContent="x"+mult().toFixed(2);$("xpText").textContent="XP : "+S.xp+" / "+(S.level*140);$("xpBar").style.width=Math.min(100,S.xp/(S.level*140)*100)+"%";$("upgradeClick").textContent="⚡ Améliorer · "+fmt(clickCost());$("daily").textContent=S.dailyDay===new Date().toDateString()?"🎁 Bonus récupéré":"🎁 Bonus quotidien";$("prestige").textContent="👑 Prestige · "+fmt(prestigeTarget());$("employees").textContent=S.employees;$("wages").textContent=fmt(wages());$("hire").disabled=S.money<2000;$("missionReward").disabled=S.missionClaimed||S.owned.reduce((a,b)=>a+b,0)<1;$("missionReward").textContent=S.missionClaimed?"Terminée":"+500 €";$("missionTitle").textContent=S.missionClaimed?"Mission terminée":"Premier investissement";$("missionDesc").textContent=S.missionClaimed?"Continue à développer ton empire.":"Achète ta première entreprise."}
+function renderTrading(){const value=S.shares*S.marketPrice,invested=S.shares*S.avgSharePrice;$("portfolio").textContent=fmt(value);$("marketValue").textContent=fmt(S.marketPrice);$("shares").textContent=S.shares;$("sharePrice").textContent=fmt(S.marketPrice);$("shareCount").textContent=S.shares;$("marketPL").textContent=(value-invested>=0?"+":"")+fmt(value-invested);$("marketTrend").textContent=S.trading?"Marché actif":"Trading désactivé";$("buyShare").disabled=!S.trading||S.money<S.marketPrice;$("sellShare").disabled=!S.trading||S.shares<1;$("toggleTrading").textContent=S.trading?"Désactiver le trading":"Activer le trading";$("tradeChart").innerHTML="";marketHistory.forEach(v=>{const s=document.createElement("span");s.style.height=Math.max(8,Math.min(100,v/Math.max(...marketHistory)*100))+"%";$("tradeChart").appendChild(s)})}
+function render(){renderMoney();renderBusinesses();renderContracts();renderProperties();renderAssetList(cars,"cars","carList","carCount","carValue","myCars");renderAssetList(bikes,"bikes","bikeList","bikeCount","bikeValue","myBikes");renderAssetList(boats,"boats","boatList","boatCount","boatValue","myBoats");renderCity();renderClothes();renderAvatar();renderAchievements();renderTrading()}
+$("clickButton").onclick=()=>{earn(S.clickPower*mult());S.clicks++;renderMoney();renderBusinesses();renderContracts();renderAchievements()};
+$("upgradeClick").onclick=()=>{const c=clickCost();if(S.money<c){toast("Pas assez de crédits.");return}S.money-=c;S.clickLevel++;S.clickPower*=2;toast("Puissance du clic améliorée !");render();save()};
+$("daily").onclick=()=>{const today=new Date().toDateString();if(S.dailyDay===today){toast("Bonus déjà récupéré.");return}const reward=Math.max(100,Math.floor(getIncome()*20+100));S.dailyDay=today;earn(reward);toast("Bonus quotidien : +"+fmt(reward));render();save()};
+$("prestige").onclick=()=>{const target=prestigeTarget();if(S.totalEarned<target){toast("Objectif : "+fmt(target)+" gagnés au total.");return}if(!confirm("Effectuer un prestige ? Argent, entreprises et propriétés seront réinitialisés. Tu gagneras +20% de revenus permanents."))return;S.money=0;S.owned=Array(businesses.length).fill(0);S.properties=[];S.clickPower=1;S.clickLevel=0;S.employees=0;S.prestiges++;S.missionClaimed=false;toast("Prestige effectué !");render();save()};
+$("hire").onclick=()=>{if(S.money<2000)return;S.money-=2000;S.employees++;toast("Spécialiste recruté : +18 €/s brut.");render();save()};
+$("missionReward").onclick=()=>{if(S.missionClaimed||S.owned.reduce((a,b)=>a+b,0)<1)return;S.missionClaimed=true;earn(500);toast("Mission terminée : +500 €");render();save()};
+$("work").onclick=()=>{if(!workReady){toast("Mission express en recharge.");return}workReady=false;const reward=250+S.level*90+Math.floor(getIncome()*8);earn(reward);toast("Mission express terminée : +"+fmt(reward));render();save();setTimeout(()=>{workReady=true;toast("Une nouvelle mission express est disponible.")},60000)};
 $("saveButton").onclick=()=>{save();toast("Sauvegarde effectuée !")};
-$("resetButton").onclick=()=>{
- if(!confirm("Réinitialiser ta partie ? Cette action est définitive."))return;
- localStorage.removeItem("moneyEmpire7");
- localStorage.removeItem("moneyEmpire6");
- localStorage.removeItem("moneyEmpire3");
- S={...defaults,owned:defaults.owned.slice()};
- render();save();toast("Nouvelle partie créée.");
-};
-document.querySelectorAll(".navbtn").forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  btn.classList.add("active");$(btn.dataset.view).classList.add("active");
-  if(btn.dataset.view==="city")renderCity();
- };
-});
-function updateCityTransform(){
- $("cityGround").style.setProperty("--zoom",zoom);
- $("cityGround").style.transform=`translate(-50%,-50%) rotateX(58deg) rotateZ(${rotation}deg) scale(${zoom})`;
-}
-$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);updateCityTransform()};
-$("zoomOut").onclick=()=>{zoom=Math.max(.55,zoom-.1);updateCityTransform()};
-$("rotate").onclick=()=>{rotation+=45;updateCityTransform()};
-$("resetView").onclick=()=>{zoom=1;rotation=45;updateCityTransform()};
-load();render();updateCityTransform();
-setInterval(()=>{
- const inc=getIncome();
- if(inc>0){earn(inc);render()}
-},1000);
-setInterval(save,5000);
+$("resetButton").onclick=()=>{if(!confirm("Réinitialiser définitivement ta partie ?"))return;localStorage.removeItem("moneyEmpire8");localStorage.removeItem("moneyEmpire7");localStorage.removeItem("moneyEmpire6");localStorage.removeItem("moneyEmpire3");S={...defaults,owned:defaults.owned.slice()};render();save();toast("Nouvelle partie créée.")};
+document.querySelectorAll(".navbtn").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));btn.classList.add("active");$(btn.dataset.view).classList.add("active");if(btn.dataset.view==="city")renderCity()});
+function updateCity(){const g=$("cityGround");g.style.setProperty("--zoom",zoom);g.style.transform=`translate(-50%,-50%) rotateX(56deg) rotateZ(${rotation}deg) scale(${zoom})`}
+$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);updateCity()};$("zoomOut").onclick=()=>{zoom=Math.max(.55,zoom-.1);updateCity()};$("rotate").onclick=()=>{rotation+=45;updateCity()};$("resetView").onclick=()=>{zoom=1;rotation=45;updateCity()};
+$("buyShare").onclick=()=>{if(!S.trading||S.money<S.marketPrice)return;const p=S.marketPrice;S.money-=p;S.avgSharePrice=(S.avgSharePrice*S.shares+p)/(S.shares+1);S.shares++;toast("Action virtuelle achetée.");renderTrading();renderMoney();save()};
+$("sellShare").onclick=()=>{if(!S.trading||S.shares<1)return;const p=S.marketPrice;S.shares--;earn(p);if(!S.shares)S.avgSharePrice=100;toast("Action virtuelle vendue.");renderTrading();renderMoney();save()};
+$("toggleTrading").onclick=()=>{S.trading=!S.trading;renderTrading();save();toast(S.trading?"Trading activé.":"Trading désactivé.")};
+load();render();updateCity();
+setInterval(()=>{const inc=getIncome();if(inc>0){earn(inc);renderMoney()}},1000);
+setInterval(()=>{save()},5000);
+setInterval(()=>{if(S.trading){const change=(Math.random()-.48)*.09;S.marketPrice=Math.max(10,Math.min(100000000,S.marketPrice*(1+change)));marketHistory.push(S.marketPrice);if(marketHistory.length>18)marketHistory.shift();renderTrading()}},5000);
 window.addEventListener("beforeunload",save);
 </script>
 </body>

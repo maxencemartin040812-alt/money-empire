@@ -334,6 +334,47 @@ function renderClothes(){
 }
 function renderAvatar(){$("avatar").style.setProperty("--shirt",S.shirt);$("avatar").style.setProperty("--pants",S.pants);$("avatar").style.setProperty("--hair",S.hair);$("avatar").style.setProperty("--shoes",S.shoes||"#e8e8df");$("avatarName").textContent="PDG · Niveau "+S.level+" · +"+(clothingBonus()*100).toFixed(1)+"%"}
 function renderAchievements(){const total=S.owned.reduce((a,b)=>a+b,0),goals=[["💰","Premier capital",S.totalEarned>=1000],["🏢","Entrepreneur",total>=5],["🏙️","Magnat immobilier",S.properties.length>=2],["🚘","Collectionneur",S.cars.length>=3],["🛥️","Capitaine",S.boats.length>=2],["👑","Prestige",S.prestiges>=1],["⭐","Niveau 10",S.level>=10]];$("achievements").innerHTML="";goals.forEach((g,i)=>{const done=g[2];if(done&&!S.achievements.includes(i)){S.achievements.push(i);toast("Succès débloqué : "+g[1])}const el=document.createElement("div");el.className="card";el.innerHTML=`<strong>${g[0]} ${g[1]}</strong><p class="notice">${done?"Débloqué ✓":"Pas encore débloqué"}</p>`;$("achievements").appendChild(el)})}
+ function refreshPurchaseButtons(){
+
+ function updateList(list,key,id,ownedText){
+  const grid=$(id);
+  if(!grid)return;
+
+  list.forEach((item,i)=>{
+   const button=grid.children[i]?.querySelector("button");
+   if(!button)return;
+
+   const owned=(S[key]||[]).includes(i);
+   button.disabled=owned||S.money<item.price;
+   button.textContent=owned?ownedText:fmt(item.price);
+  });
+ }
+
+ updateList(cars,"cars","carList","Possédé");
+ updateList(bikes,"bikes","bikeList","Possédé");
+ updateList(boats,"boats","boatList","Possédé");
+ updateList(properties,"properties","propertyList","Possédée");
+
+ businesses.forEach((item,i)=>{
+  const button=$("businessList")?.children[i]?.querySelector("button");
+  if(!button)return;
+
+  const price=cost(i);
+  button.disabled=S.money<price;
+  button.textContent=fmt(price);
+ });
+
+ clothes.forEach((item,i)=>{
+  const button=$("clothesList")?.children[i+1]?.querySelector("button");
+  if(!button)return;
+
+  const owned=S.clothes.includes(i);
+  const equipped=S.equippedClothes?.[item.type]===i;
+
+  button.disabled=!owned&&S.money<item.price;
+  button.textContent=equipped?"Équipé":owned?"Équiper":fmt(item.price);
+ });
+}
 function renderMoney(){$("money").textContent=fmt(S.money);$("headerMoney").textContent=fmt(S.money);$("income").textContent=fmt(getIncome());$("owned").textContent=S.owned.reduce((a,b)=>a+b,0);$("level").textContent=S.level;$("clickValue").textContent=fmt(S.clickPower*mult());$("totalEarned").textContent=fmt(S.totalEarned);$("totalClicks").textContent=S.clicks;$("prestiges").textContent=S.prestiges;$("multiplier").textContent="x"+mult().toFixed(2);$("xpText").textContent="XP : "+S.xp+" / "+(S.level*140);$("xpBar").style.width=Math.min(100,S.xp/(S.level*140)*100)+"%";$("upgradeClick").textContent="⚡ Améliorer · "+fmt(clickCost());$("daily").textContent=S.dailyDay===new Date().toDateString()?"🎁 Bonus récupéré":"🎁 Bonus quotidien";$("prestige").textContent="👑 Prestige · "+fmt(prestigeTarget());$("employees").textContent=S.employees;$("wages").textContent=fmt(wages());$("hire").disabled=S.money<2000;$("missionReward").disabled=S.missionClaimed||S.owned.reduce((a,b)=>a+b,0)<1;$("missionReward").textContent=S.missionClaimed?"Terminée":"+500 €";$("missionTitle").textContent=S.missionClaimed?"Mission terminée":"Premier investissement";$("missionDesc").textContent=S.missionClaimed?"Continue à développer ton empire.":"Achète ta première entreprise."}
 function renderTrading(){const value=S.shares*S.marketPrice,invested=S.shares*S.avgSharePrice;$("portfolio").textContent=fmt(value);$("marketValue").textContent=fmt(S.marketPrice);$("shares").textContent=S.shares;$("sharePrice").textContent=fmt(S.marketPrice);$("shareCount").textContent=S.shares;$("marketPL").textContent=(value-invested>=0?"+":"")+fmt(value-invested);$("marketTrend").textContent=S.trading?"Marché actif":"Trading désactivé";$("buyShare").disabled=!S.trading||S.money<S.marketPrice;$("sellShare").disabled=!S.trading||S.shares<1;$("toggleTrading").textContent=S.trading?"Désactiver le trading":"Activer le trading";$("tradeChart").innerHTML="";marketHistory.forEach(v=>{const s=document.createElement("span");s.style.height=Math.max(8,Math.min(100,v/Math.max(...marketHistory)*100))+"%";$("tradeChart").appendChild(s)})}
 function render(){renderMoney();renderBusinesses();renderContracts();renderProperties();renderAssetList(cars,"cars","carList","carCount","carValue","myCars");renderAssetList(bikes,"bikes","bikeList","bikeCount","bikeValue","myBikes");renderAssetList(boats,"boats","boatList","boatCount","boatValue","myBoats");renderCity();renderClothes();renderAvatar();renderAchievements();renderTrading()}
